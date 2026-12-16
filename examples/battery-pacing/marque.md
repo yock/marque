@@ -1,6 +1,6 @@
 ## commission
 
-Start `battery.sh` from Marque's `examples/battery-pacing/` as a background command that wakes you: `battery.sh watch run <state dir>/battery.log`. State the policy once and record it in `plan.md`: at 60 % or charging, full concurrency; at 40–60 % and falling, one fewer; below 40 %, no new dispatches; below 20 %, local builds pause.
+Start `battery.sh` as a background command that wakes you: `battery.sh watch run <state dir>/battery.log`. State the policy once and record it in `plan.md`: at 60 % or charging, full concurrency; at 40–60 % and falling, one fewer; below 40 %, no new dispatches; below 20 %, local builds pause.
 
 ## dispatch
 

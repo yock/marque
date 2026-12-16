@@ -244,6 +244,30 @@ class ExtensionsReferenceTest(unittest.TestCase):
         self.assertIn("otherwise chat", text)
         self.assertNotIn("battery emergency", text)
 
+    def test_an_extension_is_applied_only_once_the_developer_approves_it(self):
+        # The battery example once ran with no commission approving it: an
+        # extension found in a file, or written as a sample elsewhere, is not
+        # approved yet.
+        text = (REFERENCE_DIR / "extensions.md").read_text()
+        for marker in (
+            "lists every extension it found",
+            "Only the extensions on that list are applied",
+            "only because an extension on the list names it",
+            "is for the developer",
+        ):
+            with self.subTest(marker=marker):
+                self.assertIn(marker, text)
+        # Step 8 is the step running when the list is put to the developer: it
+        # lists what the two files hold without calling that list active.
+        step = (REFERENCE_DIR / "commission.md").read_text()
+        listing = re.search(r"^## 8\. Extensions\n(.*?)(?=^## |\Z)", step, re.M | re.S)
+        self.assertIsNotNone(listing, "no `## 8. Extensions` section")
+        self.assertIn(
+            "every **commission**, **dispatch**, **brief**, **review** and **notify** extension in",
+            listing.group(1),
+        )
+        self.assertNotIn("active", listing.group(1))
+
 
 EXAMPLES = REPO / "examples"
 
@@ -270,12 +294,35 @@ class BatteryPacingExampleTest(unittest.TestCase):
                     self.assertNotIn("SYMPHONY", path.read_text())
         self.assertFalse((SKILL_DIR / "scripts" / "battery.sh").exists())
 
+    def test_the_example_names_nothing_a_run_could_execute(self):
+        # The developer copies the sample out and points it at a copy of the
+        # script kept outside the example: the sample names no path, and its
+        # README says the example does nothing until it is installed and approved.
+        sample = (EXAMPLES / "battery-pacing" / "marque.md").read_text()
+        self.assertNotIn("examples", sample)
+        readme = (EXAMPLES / "battery-pacing" / "README.md").read_text()
+        for marker in (
+            "docs/agents/marque.md",
+            "~/.config/marque/marque.md",
+            "approves it at a commission",
+        ):
+            with self.subTest(marker=marker):
+                self.assertIn(marker, readme)
+
 
 class ExtensionPointersTest(unittest.TestCase):
     def test_the_skill_points_at_extensions_at_every_point_and_drops_pacing(self):
         text = SKILL.read_text()
         self.assertIsNone(re.search(r"^#+ .*Pacing", text, re.M))
         self.assertGreaterEqual(text.count("reference/extensions.md"), 5)
+
+    def test_every_point_applies_only_the_approved_extensions(self):
+        # The battery example once ran with no commission approving it.
+        points = re.findall(r"the (approved)? ?\*\*(\w+)\*\* extensions", SKILL.read_text())
+        self.assertEqual(
+            [point for _, point in points], ["commission", "brief", "dispatch", "review", "notify"]
+        )
+        self.assertEqual([approved for approved, _ in points], ["approved"] * 5)
 
 
 # #33: the neutral verbs SKILL.md dispatches in, and the three harnesses the

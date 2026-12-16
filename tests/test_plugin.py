@@ -56,6 +56,18 @@ class ShippedTreeTest(unittest.TestCase):
         tops = {p.name for p in PLUGIN_ROOT.iterdir() if p.name != "__pycache__"}
         self.assertEqual(tops, {".claude-plugin", "skills", "LICENSE"})
 
+    def test_nothing_shipped_points_at_the_examples_folder(self):
+        # The examples are documentation for the developer. A shipped pointer
+        # at one had the orchestrator run its script with no commission
+        # approving it, so the shipped tree names neither the folder nor one.
+        for path in sorted(PLUGIN_ROOT.rglob("*")):
+            if not path.is_file() or "__pycache__" in path.parts:
+                continue
+            text = path.read_text()
+            for word in ("examples/", "battery"):
+                with self.subTest(path=str(path.relative_to(PLUGIN_ROOT)), word=word):
+                    self.assertNotIn(word, text)
+
 
 class LicenseTest(unittest.TestCase):
     def test_license_is_mit_for_michael_yockey(self):

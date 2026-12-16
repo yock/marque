@@ -9,13 +9,13 @@ Two optional files, each with a `## <point>` section per point it covers:
 - **Per project:** `docs/agents/marque.md` — the same file that holds the overrides.
 - **Per user or machine:** `~/.config/marque/marque.md`.
 
-Where both cover the same point, the project's text applies after the user's. Marque reads these two files and nothing else: there is no registry, and a skill installed in the harness is not discovered as an extension.
+Where both cover the same point, the project's text applies after the user's. Marque reads these two files and nothing else: there is no registry, and a skill installed in the harness is not discovered as an extension. An example or sample of an extension written anywhere else is for the developer, who may copy it into one of these files.
 
 `~/.config/marque/marque.md` may also hold a `## paid compute` section. That section is settings, not an extension: defaults for the commission's paid-compute terms and the per-machine daily cap (→ `reference/commission.md`).
 
 ## Approval
 
-Before the first ticket, the orchestrator lists the active extensions — one line each, with the scripts each would run — and the developer approves the list as part of the commission. The approved list goes in `plan.md`. An extension that changes mid-run takes effect only after the developer re-approves it. Nothing activates silently.
+Before the first ticket, the orchestrator lists every extension it found in the two files — one line each, with the scripts each would run — and the developer approves the list as part of the commission. The approved list goes in `plan.md`. Only the extensions on that list are applied, and a watcher is started or a script run only because an extension on the list names it. An extension that changes mid-run takes effect only after the developer re-approves it. Nothing activates silently.
 
 ## The five points
 
@@ -63,7 +63,3 @@ An extension may only add to or tighten the core, never loosen it.
 - **notify** may change the channel; questions still go on the ticket.
 
 Where an extension conflicts with core a–h, the orchestrator ignores that part, tells the developer, and notes it in `plan.md`.
-
-## The worked example
-
-`examples/battery-pacing/` is the model: a sample `~/.config/marque/marque.md` with `## commission`, `## dispatch` and `## notify` sections, and the `battery.sh` they call.

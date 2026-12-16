@@ -100,7 +100,7 @@ For a heavy suite, also ask whether to declare a `## Runner` block in `docs/agen
 
 ## 8. Extensions
 
-List the active **commission**, **dispatch**, **brief**, **review** and **notify** extensions from `docs/agents/marque.md` and `~/.config/marque/marque.md`: one line each, plus the scripts each would run. The developer approves them as part of the commission, and they go under **Extensions** in `plan.md`. A mid-run change needs re-approval. → `reference/extensions.md`
+List every **commission**, **dispatch**, **brief**, **review** and **notify** extension in `docs/agents/marque.md` and `~/.config/marque/marque.md`: one line each, plus the scripts each would run. The developer approves them as part of the commission, and they go under **Extensions** in `plan.md`. A mid-run change needs re-approval. → `reference/extensions.md`
 
 ## 9. Harness permissions
 

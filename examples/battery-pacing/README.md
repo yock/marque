@@ -2,11 +2,14 @@
 
 A worked Marque extension that slows or holds dispatch as the battery falls, so a run on a laptop doesn't die mid-landing.
 
+It is an example, and it does nothing here. Marque reads extensions only from `docs/agents/marque.md` and `~/.config/marque/marque.md`, and applies one only after the developer approves it at a commission.
+
 ## Install
 
-- Copy `marque.md` to `~/.config/marque/marque.md`; if you already have one, merge its three sections.
-- Keep `battery.sh` somewhere stable and make it executable (`chmod +x battery.sh`).
-- Adjust the paths in your copy of `marque.md` to where the script lives.
+- Copy `battery.sh` to a stable location outside this folder and make it executable (`chmod +x battery.sh`).
+- Copy the three sections of `marque.md` to `~/.config/marque/marque.md`; if you already have one, merge them.
+- In your copy, replace `battery.sh` with the full path of your copy of the script.
+- At the next commission, approve the extension when Marque lists it.
 
 ## Policy
 

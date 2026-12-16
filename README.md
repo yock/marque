@@ -67,7 +67,7 @@ Per-project overrides and extensions go in `docs/agents/marque.md`; per-user or 
 
 ## Extensions
 
-An extension is prose Marque reads and follows at one of five points — **commission**, **dispatch**, **brief**, **review**, **notify** — and it may add to or tighten the core, never loosen it. `examples/battery-pacing/` is the model extension: a user-level `marque.md` that slows dispatch as the battery falls, and the script it calls.
+An extension is prose Marque reads and follows at one of five points — **commission**, **dispatch**, **brief**, **review**, **notify** — and it may add to or tighten the core, never loosen it. `examples/battery-pacing/` is the model extension: a user-level `marque.md` that slows dispatch as the battery falls, and the script it calls. It stays an example until the developer installs it into one of those two files and approves it at a commission; a run never executes anything from `examples/`.
 
 ## Layout
 
