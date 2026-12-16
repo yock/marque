@@ -2,7 +2,7 @@
 
 ### Issue tracker
 
-Issues live in Gitea (gitea.yock.dev, yock/marque) via the `tea` CLI as the developer's account, `--login gitea.yock.dev`; the orchestrator acts as `--login yockbot` (see **Orchestrator identity** in `docs/agents/issue-tracker.md`).
+Issues live in Gitea (gitea.yock.dev, yock/marque) via the `gt` CLI as the developer's account, `--user yock`; the orchestrator acts as `--user yockbot` (see **Orchestrator identity** in `docs/agents/issue-tracker.md`).
 
 ### Triage labels
 

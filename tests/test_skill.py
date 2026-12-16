@@ -143,6 +143,75 @@ class TrackerSnippetTest(unittest.TestCase):
                     self.assertIn(f"\n- **{operation}**", text)
 
 
+# `tea` was replaced by `gt`, in the scripts' Gitea backend and in every command
+# an agent runs. The account flag is `--user`.
+GT_COMMANDS = (
+    "gt issue list",
+    "gt issue view",
+    "gt issue comment",
+    "gt issue edit",
+    "gt issue close",
+    "gt pr create",
+    "gt pr merge",
+    "gt api",
+)
+TEA = re.compile(r"\btea\b")
+# Every bullet docs/agents/issue-tracker.md has listed since its tea wording.
+TRACKER_DOC_OPERATIONS = (
+    "Create an issue",
+    "Read an issue",
+    "List issues",
+    "Make an issue a sub-issue of a parent",
+    "Blocking",
+    "Count open blockers",
+    "Comment on an issue",
+    "Apply / remove labels",
+    "Close",
+    "Pull requests",
+    "Read a PR",
+    "List external PRs for triage",
+    "Comment / label / close",
+    "Map",
+    "Child ticket",
+    "Frontier query",
+    "Claim",
+    "Resolve",
+)
+
+
+class GiteaThroughGtTest(unittest.TestCase):
+    def assert_written_in_gt(self, path):
+        text = path.read_text()
+        with self.subTest(path=str(path.relative_to(REPO))):
+            self.assertIsNone(TEA.search(text))
+            self.assertNotIn("--login", text)
+            self.assertIn("--user", text)
+
+    def test_the_gitea_snippet_is_written_in_gt(self):
+        text = (REFERENCE_DIR / "trackers" / "gitea.md").read_text()
+        self.assert_written_in_gt(REFERENCE_DIR / "trackers" / "gitea.md")
+        for command in GT_COMMANDS:
+            with self.subTest(command=command):
+                self.assertIn(command, text)
+
+    def test_the_projects_tracker_doc_and_agents_md_are_written_in_gt(self):
+        # The doc every agent in this repo follows, and the pointer to it.
+        for path in (REPO / "docs" / "agents" / "issue-tracker.md", REPO / "AGENTS.md"):
+            self.assert_written_in_gt(path)
+
+    def test_the_projects_tracker_doc_keeps_every_operation_it_had(self):
+        # A rewrite of the doc in gt once dropped its List issues bullet.
+        text = (REPO / "docs" / "agents" / "issue-tracker.md").read_text()
+        for operation in TRACKER_DOC_OPERATIONS:
+            with self.subTest(operation=operation):
+                self.assertIn(f"\n- **{operation}**", text)
+
+    def test_the_scripts_gitea_backend_calls_gt_api(self):
+        text = (SKILL_DIR / "scripts" / "_tracker.py").read_text()
+        self.assertIn('["gt", "api", path]', text)
+        self.assertIsNone(TEA.search(text))
+
+
 class CommissionReferenceTest(unittest.TestCase):
     def test_the_commission_stops_when_the_setup_files_are_missing(self):
         text = (REFERENCE_DIR / "commission.md").read_text()

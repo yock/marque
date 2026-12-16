@@ -41,9 +41,9 @@ For a gap, open the project's tracker snippet — `reference/trackers/github.md`
 
 ## 4. Marque's account
 
-Marque has no identity setting of its own. It runs the tracker doc's commands exactly as written, account flags included (such as `tea --login <name>`), and never adds, strips or rewrites one. The scripts read as the CLI's signed-in or default account. Never switch or log in the CLI's account.
+Marque has no identity setting of its own. It runs the tracker doc's commands exactly as written, account flags included (such as `gt --user <name>`), and never adds, strips or rewrites one. The scripts read as the CLI's signed-in, default or active account. Never switch or log in the CLI's account.
 
-Say once which account the doc's write commands act as: the one their account flag names, otherwise the CLI's signed-in or default account. That is **Marque's account**. If the scripts read as a different account, say that too. Leave any account flag or `**Orchestrator identity**` line in the doc as it is, and offer no change to it. Marque starts every comment and ticket body it writes with `> *Posted by Marque.*`.
+Say once which account the doc's write commands act as: the one their account flag names, otherwise the CLI's signed-in, default or active account. That is **Marque's account**. If the scripts read as a different account, say that too. Leave any account flag or `**Orchestrator identity**` line in the doc as it is, and offer no change to it. Marque starts every comment and ticket body it writes with `> *Posted by Marque.*`.
 
 **Claims.** A `ready-for-agent` ticket is claimed by assigning it to Marque's account, with a ledger row. The ledger decides: assigned **with** a ledger row is Marque's claim. Assigned **without** one, report "assigned, not in my ledger: yours, or orphaned?" and neither take it nor unassign it until the developer answers.
 

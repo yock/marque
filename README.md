@@ -52,12 +52,12 @@ Add `-g` to install for every project rather than the current one.
 - **The setup files — required.** `docs/agents/issue-tracker.md` and the `## Agent skills` block in the target repo's `AGENTS.md` or `CLAUDE.md`. If either is missing, the commission stops and says **"run `/setup-matt-pocock-skills` first"**.
 - **`to-tickets` — recommended, not required.** It is the usual ticket source; hand-written tickets in the same shape are accepted.
 - **Python 3.9+**, standard library only. Marque never installs Matt's skills itself.
-- **The tracker's CLI:** `tea` for Gitea, `gh` for GitHub, `glab` for GitLab. A local `.scratch/` tracker needs none.
+- **The tracker's CLI:** `gt` for Gitea, `gh` for GitHub, `glab` for GitLab. A local `.scratch/` tracker needs none.
 - Compatible with `mattpocock/skills` 1.x. A 2.x is assumed to break it.
 
 ## Trackers
 
-Gitea is the only backend tested by real runs. GitHub, GitLab and the local `.scratch/` tracker are best-effort until they have been dogfooded. Any other tracker works through `frontier.py --tickets-json`.
+Gitea is the backend real runs have used, and its `gt` read paths are checked against a live tracker. GitHub, GitLab and the local `.scratch/` tracker are best-effort until they have been dogfooded. Any other tracker works through `frontier.py --tickets-json`.
 
 ## Using it
 
