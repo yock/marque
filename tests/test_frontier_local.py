@@ -2,7 +2,7 @@
 
 Nothing here imports the scripts. One queue is written once, in neutral terms, and
 converted into upstream's `.scratch/<feature>/issues/` shape, into a normalized
-tickets JSON file, and into a stub `tea` fixture; the expected frontier is a literal
+tickets JSON file, and into a stub `gt` fixture; the expected frontier is a literal
 worked out by hand from that queue.
 """
 import json
@@ -108,7 +108,7 @@ def write_tickets_json(queue, path):
 
 
 def gitea_fixture(queue):
-    """The queue in `tea api` shapes, with the blockers in the body and no native edges."""
+    """The queue in `gt api` shapes, with the blockers in the body and no native edges."""
     raw = {}
     for t in queue:
         raw[t["number"]] = {
@@ -161,13 +161,13 @@ class LocalCase(unittest.TestCase):
         return self.run_frontier("--tickets-json", str(path), *args)
 
     def run_gitea(self, fixture, *args):
-        fixture_path = self.dir / "tea-fixture.json"
+        fixture_path = self.dir / "gt-fixture.json"
         fixture_path.write_text(json.dumps(fixture))
         return self.run_frontier(
             "--backend", "gitea", "--repo", REPO_NAME, *args,
             path=str(STUBS) + os.pathsep + os.environ.get("PATH", ""),
-            env={"STUB_TEA_FIXTURE": str(fixture_path),
-                 "STUB_TEA_LOG": str(self.dir / "tea.log")})
+            env={"STUB_GT_FIXTURE": str(fixture_path),
+                 "STUB_GT_LOG": str(self.dir / "gt.log")})
 
 
 class LocalFrontierTest(LocalCase):
@@ -372,7 +372,7 @@ class NoTrackerCliTest(LocalCase):
         marker = self.dir / "cli-was-called"
         bin_dir = self.dir / "bin"
         bin_dir.mkdir()
-        for name in ("tea", "gh", "glab"):
+        for name in ("gt", "gh", "glab"):
             cli = bin_dir / name
             cli.write_text(f'#!/bin/sh\ntouch "{marker}"\nexit 1\n')
             cli.chmod(0o755)

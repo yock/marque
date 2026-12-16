@@ -1,8 +1,8 @@
 """The tracker core Marque's scripts share: one normalised ticket, one backend at a time.
 
-Every backend reaches its tracker through the CLI's raw REST passthrough (`tea api`,
-`gh api`, `glab api`). Calls are made one at a time on purpose: parallel `tea api`
-calls were seen to return intermittent auth errors.
+Every backend reaches its tracker through the CLI's raw REST passthrough (`gt api`,
+`gh api`, `glab api`). Calls are made one at a time on purpose: parallel calls to
+Gitea were seen to return intermittent auth errors.
 
 A normalised ticket is a plain dict:
     number:int, title:str, state:"open"|"closed", labels:[str], assignees:[str],
@@ -69,8 +69,6 @@ class _Backend:
         if expect == "issue":
             if isinstance(data, dict) and ("number" in data or "iid" in data):
                 return data
-            if (isinstance(data, dict) and "not found" in str(data.get("message", "")).lower()):
-                return data
             raise TrackerError(cmd, f"expected an issue, got {_preview(data)}")
         return data
 
@@ -79,10 +77,10 @@ class _Backend:
 
 
 class Gitea(_Backend):
-    """Gitea, through `tea api`, as tea's default login."""
+    """Gitea, through `gt api`, as gt's active account on the instance."""
 
     def _cmd(self, path):
-        return ["tea", "api", path]
+        return ["gt", "api", path]
 
     # --- issues -------------------------------------------------------------
     def open_issues(self, label=None):
@@ -99,10 +97,13 @@ class Gitea(_Backend):
             page += 1
 
     def issue(self, n):
-        """One ticket, or None when the tracker says it does not exist."""
-        data = self._call(f"repos/{self.repo}/issues/{n}", "issue")
-        if "number" not in data:
-            return None
+        """One ticket, or None when Gitea answers 404."""
+        try:
+            data = self._call(f"repos/{self.repo}/issues/{n}", "issue")
+        except TrackerError as e:
+            if "HTTP 404" in e.reason:
+                return None
+            raise
         return self._normalise(data)
 
     def comments(self, n):
@@ -580,7 +581,7 @@ class TicketsJson:
 
 
 def backend(name, repo, host=None):
-    """The tracker for `name`. CLI backends run as the CLI's signed-in account."""
+    """The tracker for `name`. CLI backends run as the CLI's signed-in or active account."""
     if name == "gitea":
         return Gitea(repo)
     if name == "github":
@@ -589,4 +590,4 @@ def backend(name, repo, host=None):
         return GitLab(repo, host)
     if name == "local":
         return Local(repo)
-    raise TrackerError(["tea", "api"], f"{name} is not built yet")
+    raise TrackerError(["gt", "api"], f"{name} is not built yet")

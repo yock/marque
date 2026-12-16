@@ -1,7 +1,7 @@
-"""split_spec.py's public behaviour, run as a subprocess against a stub `tea` on PATH.
+"""split_spec.py's public behaviour, run as a subprocess against a stub `gt` on PATH.
 
 Nothing here imports the scripts. The fixture is built from spec issues written in
-each test; `tests/stubs/tea` answers the API paths, records every call and can fail
+each test; `tests/stubs/gt` answers the API paths, records every call and can fail
 on demand. The expected files and `index.txt` are literals, worked out by hand from
 the layout rules in the ticket.
 """
@@ -85,7 +85,7 @@ class SplitSpecCase(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.dir = Path(self.tmp.name)
         self.state = self.dir / "state"
-        self.log = self.dir / "tea.log"
+        self.log = self.dir / "gt.log"
         self.fixture_path = self.dir / "fixture.json"
         self.fixture = {}
 
@@ -108,10 +108,10 @@ class SplitSpecCase(unittest.TestCase):
         self.fixture_path.write_text(json.dumps(self.fixture))
         env = {k: v for k, v in os.environ.items() if not k.startswith("SYMPHONY")}
         env["PATH"] = str(STUBS) + os.pathsep + env.get("PATH", "")
-        env["STUB_TEA_FIXTURE"] = str(self.fixture_path)
-        env["STUB_TEA_LOG"] = str(self.log)
+        env["STUB_GT_FIXTURE"] = str(self.fixture_path)
+        env["STUB_GT_LOG"] = str(self.log)
         if fail:
-            env["STUB_TEA_FAIL"] = fail
+            env["STUB_GT_FAIL"] = fail
         cmd = [sys.executable, str(SPLIT), "--backend", "gitea", "--repo", REPO_NAME,
                "--state-dir", str(self.state)]
         cmd += list(specs)
@@ -207,7 +207,7 @@ class LoudFailureTest(SplitSpecCase):
         r = self.run_split("18", fail="comments")
 
         self.assertEqual(r.returncode, 1)
-        self.assertIn("tea api", r.stderr)
+        self.assertIn("gt api", r.stderr)
         self.assertIn(f"repos/{REPO_NAME}/issues/18/comments", r.stderr)
         self.assertEqual({p.name: p.read_text() for p in out.iterdir()}, before)
 

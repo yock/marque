@@ -1,7 +1,7 @@
-"""frontier.py's public behaviour, run as a subprocess against a stub `tea` on PATH.
+"""frontier.py's public behaviour, run as a subprocess against a stub `gt` on PATH.
 
 Nothing here imports the scripts. The fixture is built from tickets written in each
-test; `tests/stubs/tea` answers the API paths, records every call and can fail on
+test; `tests/stubs/gt` answers the API paths, records every call and can fail on
 demand.
 """
 import json
@@ -24,7 +24,7 @@ class FrontierCase(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.dir = Path(self.tmp.name)
-        self.log = self.dir / "tea.log"
+        self.log = self.dir / "gt.log"
         self.fixture_path = self.dir / "fixture.json"
         self.fixture = {}
 
@@ -66,10 +66,10 @@ class FrontierCase(unittest.TestCase):
         self.fixture_path.write_text(json.dumps(self.fixture))
         env = {k: v for k, v in os.environ.items() if not k.startswith("SYMPHONY")}
         env["PATH"] = str(STUBS) + os.pathsep + env.get("PATH", "")
-        env["STUB_TEA_FIXTURE"] = str(self.fixture_path)
-        env["STUB_TEA_LOG"] = str(self.log)
+        env["STUB_GT_FIXTURE"] = str(self.fixture_path)
+        env["STUB_GT_LOG"] = str(self.log)
         if fail:
-            env["STUB_TEA_FAIL"] = fail
+            env["STUB_GT_FAIL"] = fail
         cmd = [sys.executable, str(FRONTIER), "--backend", "gitea", "--repo", REPO_NAME]
         if label:
             cmd += ["--label", label]
@@ -413,18 +413,21 @@ class FrontierTest(FrontierCase):
 
         self.assertNotEqual(r.returncode, 0)
         self.assertEqual(r.stdout, "")
-        self.assertIn("tea api", r.stderr)
+        self.assertIn("gt api", r.stderr)
         self.assertIn("repos/o/r/issues/5/dependencies", r.stderr)
 
-    def test_a_not_found_answer_where_a_list_belongs_is_a_failure(self):
-        # No dependencies fixture for #5: the stub answers {"message": "not found"} with rc 0.
+    def test_a_404_where_a_list_belongs_is_a_failure(self):
+        # No dependencies fixture for #5: the stub answers 404 as real gt does,
+        # with exit 1.
         self.issues([{"number": 5, "labels": ["ready-for-agent"]}], deps={})
 
         r = self.run_frontier()
 
         self.assertNotEqual(r.returncode, 0)
         self.assertEqual(r.stdout, "")
-        self.assertIn("not found", r.stderr)
+        self.assertIn("gt api", r.stderr)
+        self.assertIn("HTTP 404", r.stderr)
+        self.assertIn("repos/o/r/issues/5/dependencies", r.stderr)
 
 
 if __name__ == "__main__":

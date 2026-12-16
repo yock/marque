@@ -39,7 +39,7 @@ class BriefTailTest(unittest.TestCase):
 class ExploreTest(unittest.TestCase):
     def test_the_ticket_is_read_with_the_tracker_docs_command(self):
         header, body = split_header("explore.md")
-        self.assertNotIn("tea ", header + body)
+        self.assertNotIn("gt ", header + body)
         self.assertNotIn("{{API}}", header + body)
 
 

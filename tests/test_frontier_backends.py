@@ -65,7 +65,7 @@ EXPECTED = (
 
 
 def gitea_fixture(queue):
-    """The queue in `tea api` shapes. Gitea has no native parent, so `parent` is a body line."""
+    """The queue in `gt api` shapes. Gitea has no native parent, so `parent` is a body line."""
     raw = {}
     for t in queue:
         body = t["body"]
@@ -178,7 +178,7 @@ class BackendCase(unittest.TestCase):
         env = {k: v for k, v in os.environ.items()
                if not k.startswith(("SYMPHONY", "STUB_", "GH_", "GITLAB_", "MARQUE_"))}
         env["PATH"] = str(STUBS) + os.pathsep + env.get("PATH", "")
-        stub = {"gitea": "TEA", "github": "GH", "gitlab": "GLAB"}[backend]
+        stub = {"gitea": "GT", "github": "GH", "gitlab": "GLAB"}[backend]
         env[f"STUB_{stub}_FIXTURE"] = str(self.fixture_path)
         env[f"STUB_{stub}_LOG"] = str(self.log)
         env.update(extra_env or {})
